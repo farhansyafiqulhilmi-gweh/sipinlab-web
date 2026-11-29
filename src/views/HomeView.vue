@@ -39,12 +39,27 @@ function pinjam(kode) {
   </main>
 </template>
 <style scoped>
-.wadah { max-width: 960px; margin: 40px auto; padding: 0 16px; font-family:
-system-ui, sans-serif; }
+.wadah {
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 0 16px;
+  font-family: system-ui, sans-serif;
+}
 
-.cari { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
+.cari {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
 
-.ketikan { color: #64748b; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,
-1fr)); gap: 16px; }
+.ketikan {
+  color: #64748b;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
 </style>
