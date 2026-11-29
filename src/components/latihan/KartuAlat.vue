@@ -5,21 +5,41 @@ defineProps({
   nama: { type: String, required: true },
   tersedia: { type: Number, default: 0 },
   total: { type: Number, default: 0 },
+  kondisi: { type: String, default: 'baik' },
 })
-// Emit: cara komponen anak "memberi tahu" induknya
-const emit = defineEmits(['pinjam'])
+
+// Emit: cara komponen anak memberi tahu induknya
+const emit = defineEmits(['pinjam', 'kembali'])
+
+const kondisiLabel = {
+  baik: 'Baik',
+  rusak_ringan: 'Rusak Ringan',
+  rusak_berat: 'Rusak Berat',
+}
 </script>
+
 <template>
   <article class="kartu" :class="{ habis: tersedia === 0 }">
     <span class="kode">{{ kode }}</span>
     <h3>{{ nama }}</h3>
+
+    <span class="label-kondisi" :class="`kondisi-${kondisi}`">
+      {{ kondisiLabel[kondisi] || kondisi }}
+    </span>
+
     <p>
       Tersedia <strong>{{ tersedia }}</strong> dari {{ total }} unit
     </p>
+
     <p v-if="tersedia === 0" class="label-habis">Stok habis</p>
+
     <button :disabled="tersedia === 0" @click="emit('pinjam', kode)">Pinjam 1 unit</button>
+    <button class="tombol-kembali" :disabled="tersedia >= total" @click="emit('kembali', kode)">
+      Kembalikan 1 unit
+    </button>
   </article>
 </template>
+
 <style scoped>
 .kartu {
   border: 1px solid #e2e8f0;
@@ -27,20 +47,48 @@ const emit = defineEmits(['pinjam'])
   padding: 16px;
   background: #fff;
 }
+
 .kartu.habis {
   opacity: 0.6;
 }
+
 .kode {
   font-size: 12px;
   color: #64748b;
 }
+
 h3 {
   margin: 4px 0 8px;
 }
+
+.label-kondisi {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kondisi-baik {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.kondisi-rusak_ringan {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.kondisi-rusak_berat {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .label-habis {
   color: #b91c1c;
   font-weight: 600;
 }
+
 button {
   margin-top: 8px;
   padding: 8px 12px;
@@ -50,6 +98,7 @@ button {
   color: #fff;
   cursor: pointer;
 }
+
 button:disabled {
   background: #94a3b8;
   cursor: not-allowed;
