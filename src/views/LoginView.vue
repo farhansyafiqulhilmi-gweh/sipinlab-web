@@ -1,15 +1,38 @@
+<!-- src/views/LoginView.vue (versi akhir; style tidak berubah) -->
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { galatValidasi, pesanGalat } from '@/utils/errors'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import AlertMessage from '@/components/base/AlertMessage.vue'
 import logo from '@/assets/logo.svg'
-import { useRouter } from 'vue-router'
+
+const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const form = reactive({ email: '', password: '' })
-// Sementara hanya menampilkan isian. Proses masuk ke API dibuat di Modul 6.
-function masuk() {
-  router.push({ name: 'dashboard' })
+const errors = ref({})
+const pesan = ref(route.query.sesi === 'habis' ? 'Sesi Anda berakhir. Silakanmasuk kembali.' : '')
+const loading = ref(false)
+
+async function masuk() {
+  loading.value = true
+  errors.value = {}
+  pesan.value = ''
+  try {
+    await auth.login(form.email, form.password)
+    // Kembali ke halaman yang tadi ingin dibuka, atau ke dasbor
+    router.push(route.query.redirect || { name: 'dashboard' })
+  } catch (error) {
+    errors.value = galatValidasi(error)
+    if (!Object.keys(errors.value).length) pesan.value = pesanGalat(error)
+  } finally {
+    loading.value = false
+  }
 }
+
 </script>
 <template>
   <div class="login-page">
@@ -27,11 +50,13 @@ function masuk() {
       <form class="login-card" @submit.prevent="masuk">
         <h2>Masuk</h2>
         <p class="text-muted">Gunakan akun petugas laboratorium Anda.</p>
+        <AlertMessage :message="pesan" type="warning" />
         <BaseInput
           v-model="form.email"
           label="Surel"
           type="email"
           placeholder="nama@sipinlab.test"
+          :error="errors.email"
           required
         />
         <BaseInput
@@ -39,9 +64,10 @@ function masuk() {
           label="Kata sandi"
           type="password"
           placeholder="••••••••"
+          :error="errors.password"
           required
         />
-        <BaseButton type="submit" block>Masuk</BaseButton>
+        <BaseButton type="submit" :loading="loading" block>Masuk</BaseButton>
         <p class="demo">Akun latihan: <code>admin@sipinlab.test</code> / <code>password</code></p>
       </form>
     </section>

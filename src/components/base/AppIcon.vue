@@ -75,6 +75,16 @@ defineProps({
       <path d="M10 17l5-5-5-5M15 12H3" />
       <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
     </svg>
+    <svg
+      v-else-if="name === 'user'"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+    </svg>
   </span>
 </template>
 

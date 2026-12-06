@@ -1,3 +1,4 @@
+
 :root {
   /* Warna utama */
   --color-primary: #0e7c66;
@@ -50,17 +51,19 @@
   --topbar-height: 64px;
 }
 
-/* src/assets/css/base.css */
+/* Pengaturan dasar */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+
 html,
 body {
   margin: 0;
   padding: 0;
 }
+
 body {
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
@@ -69,24 +72,27 @@ body {
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
 }
+
 h1,
 h2,
 h3 {
   margin: 0;
   line-height: 1.25;
 }
+
 a {
   color: var(--color-primary);
   text-decoration: none;
 }
+
 button,
 input,
 select,
 textarea {
   font: inherit;
 }
-/* Kartu putih pembungkus konten */
 
+/* Kartu putih pembungkus konten */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -110,16 +116,18 @@ textarea {
   margin-bottom: var(--space-5);
   flex-wrap: wrap;
 }
+
 .page-header h1 {
   font-size: var(--font-size-xl);
   font-weight: 700;
 }
+
 .page-header p {
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
 }
-/* Bilah alat di atas tabel */
 
+/* Bilah alat di atas tabel */
 .toolbar {
   display: flex;
   gap: var(--space-3);
@@ -130,23 +138,24 @@ textarea {
 .toolbar > * {
   flex: 1 1 200px;
 }
+
 /* Tabel data */
 .table-wrap {
   overflow-x: auto;
 }
+
 .table {
   width: 100%;
   border-collapse: collapse;
 }
+
 .table th {
   text-align: left;
   font-size: var(--font-size-xs);
   font-weight: 600;
-
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--color-text- muted);
-
+  color: var(--color-text-muted);
   padding: var(--space-3);
   border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
@@ -154,7 +163,7 @@ textarea {
 
 .table td {
   padding: var(--space-3);
-  border-bottom: 1px solid var(--color- border);
+  border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
 }
 
@@ -165,25 +174,30 @@ textarea {
 .table .actions {
   display: flex;
   gap: var(--space-2);
-  justify-content: flex- end;
+  justify-content: flex-end;
 }
 
+/* Utilitas teks */
 .text-muted {
   color: var(--color-text-muted);
 }
+
 .text-right,
 .table th.text-right {
   text-align: right;
 }
+
 .nowrap {
   white-space: nowrap;
 }
+
 /* Grid formulir dua kolom */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
+
 .form-grid .full {
   grid-column: 1 / -1;
 }
@@ -191,10 +205,11 @@ textarea {
 .form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space- 3);
+  gap: var(--space-3);
   margin-top: var(--space-5);
 }
 
+/* Tampilan responsif */
 @media (max-width: 720px) {
   .form-grid {
     grid-template-columns: 1fr;

@@ -1,18 +1,25 @@
 // src/router/index.js (versi Modul 5)
+import { useAuthStore } from '@/stores/auth'
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import LoginView from '@/views/LoginView.vue'
 const routes = [
   {
-    path: '/login', name: 'login', component: LoginView, meta: {
-      title:
-        'Masuk'
-    }
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: {
+      title: 'Masuk',
+      guest: true,
+    },
   },
   {
     // Semua halaman di dalam "children" memakai AppLayout (menu samping +bilah atas)
     path: '/',
     component: AppLayout,
+    meta: {
+      requiresAuth: true,
+    },
     children: [
       {
         path: '', name: 'dashboard', component: () =>
@@ -27,7 +34,7 @@ const routes = [
           import('@/views/alat/AlatFormView.vue'), meta: { title: 'Tambah Alat' }
       }, {
         path: 'alat/:id/ubah', name: 'alat-ubah', component: () =>
-          import('@/views/alat/AlatFormView.vue'), props: true, meta: { title: 'UbahAlat' }
+          import('@/views/alat/AlatFormView.vue'), props: true, meta: { title: 'Ubah Alat' }
       },
       {
         path: 'kategori', name: 'kategori', component: () =>
@@ -40,7 +47,13 @@ const routes = [
               'Peminjaman'
           }
       },
-      { path: 'peminjaman/tambah', name: 'peminjaman-tambah', component: () => import('@/views/peminjaman/PeminjamanFormView.vue'), meta: { title: 'CatatPeminjaman' } },
+      {
+        path: 'profil',
+        name: 'profil',
+        component: () => import('@/views/ProfilView.vue'),
+        meta: { title: 'Profil' }
+      },
+      { path: 'peminjaman/tambah', name: 'peminjaman-tambah', component: () => import('@/views/peminjaman/PeminjamanFormView.vue'), meta: { title: 'Catat Peminjaman' } },
     ],
   },
   {
@@ -55,6 +68,22 @@ const router = createRouter({
   routes,
   scrollBehavior: () => ({ top: 0 }), // gulir ke atas setiap pindah halaman
 })
+
+router.beforeEach((to) => {
+  const auth = useAuthStore()
+
+  if (to.matched.some((r) => r.meta.requiresAuth) && !auth.isLoggedIn) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath },
+    }
+  }
+
+  if (to.meta.guest && auth.isLoggedIn) {
+    return { name: 'dashboard' }
+  }
+})
+
 // Ubah judul tab peramban sesuai halaman
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · SIPINLAB` : 'SIPINLAB'
