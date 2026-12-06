@@ -3,10 +3,12 @@ import { reactive } from 'vue'
 import BaseInput from '@/components/base/BaseInput.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import logo from '@/assets/logo.svg'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const form = reactive({ email: '', password: '' })
 // Sementara hanya menampilkan isian. Proses masuk ke API dibuat di Modul 6.
 function masuk() {
-  alert(`Surel: ${form.email}\nProses masuk ke API dibuat di Modul 6.`)
+  router.push({ name: 'dashboard' })
 }
 </script>
 <template>

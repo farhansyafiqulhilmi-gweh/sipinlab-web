@@ -1,0 +1,14 @@
+<!-- src/views/alat/AlatListView.vue (penanda tempat) -->
+<template>
+  <div>
+    <div class="page-header">
+      <div>
+        <h1>Kategori</h1>
+        <p>Kelompokkan alat agar mudah dicari.</p>
+      </div>
+    </div>
+    <div class="card">
+      <p class="text-muted">Isi halaman ini dibuat pada Modul 7.</p>
+    </div>
+  </div>
+</template>
