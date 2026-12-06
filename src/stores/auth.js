@@ -9,6 +9,15 @@ export const useAuthStore = defineStore('auth', () => {
         'null'))
     const isLoggedIn = computed(() => Boolean(token.value))
     const isAdmin = computed(() => user.value?.role === 'admin')
+    const initials = computed(() => {
+    return user.value?.name
+        ?.split(' ')
+        .filter(Boolean)
+        .map((word) => word[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase() || ''
+})
     async function login(email, password) {
         const { data: hasil } = await authService.login({
             email,
@@ -32,5 +41,5 @@ export const useAuthStore = defineStore('auth', () => {
             localStorage.removeItem('sipinlab_user')
         }
     }
-    return { token, user, isLoggedIn, isAdmin, login, logout }
+    return { token, user, isLoggedIn, isAdmin, initials, login, logout }
 })
