@@ -1,7 +1,7 @@
 <!-- src/views/alat/AlatFormView.vue -->
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { useToastStore } from '@/stores/toast'
 import { createAlat, getAlatById, updateAlat } from '@/services/alatService'
 import { getKategori } from '@/services/kategoriService'
@@ -26,6 +26,12 @@ const form = reactive({
   kondisi: 'baik',
   keterangan: '',
 })
+
+const snapshotAwal = ref(JSON.stringify(form))
+const dataAwalDimuat = ref(false)
+
+const formBerubah = computed(() => JSON.stringify(form) !== snapshotAwal.value)
+
 const errors = ref({})
 const galat = ref('')
 const opsiKategori = ref([])
@@ -49,6 +55,7 @@ async function simpan() {
     const payload = { ...form, jumlah_total: Number(form.jumlah_total) }
     const hasil = modeUbah.value ? await updateAlat(props.id, payload) : await createAlat(payload)
     toast.success(hasil.message)
+    snapshotAwal.value = JSON.stringify(form)
     router.push({ name: 'alat' })
   } catch (error) {
     // Galat 422 dari Laravel ditampilkan di bawah kolom masing-masing
@@ -62,8 +69,10 @@ onMounted(async () => {
   try {
     const kategori = await getKategori()
     opsiKategori.value = kategori.map((k) => ({ value: k.id, label: k.nama }))
+
     if (modeUbah.value) {
       const alat = await getAlatById(props.id)
+
       Object.assign(form, {
         kategori_id: alat.kategori_id,
         kode: alat.kode,
@@ -74,13 +83,23 @@ onMounted(async () => {
         kondisi: alat.kondisi,
         keterangan: alat.keterangan ?? '',
       })
+
       const dipinjam = alat.jumlah_total - alat.jumlah_tersedia
-      infoStok.value = `${alat.jumlah_tersedia} unit tersedia, ${dipinjam}
-unit sedang dipinjam.`
+      infoStok.value = `${alat.jumlah_tersedia} unit tersedia, ${dipinjam} unit sedang dipinjam.`
     }
   } catch (error) {
     galat.value = pesanGalat(error)
+  } finally {
+    snapshotAwal.value = JSON.stringify(form)
+    dataAwalDimuat.value = true
   }
+})
+onBeforeRouteLeave(() => {
+  if (!dataAwalDimuat.value || menyimpan.value || !formBerubah.value) {
+    return true
+  }
+
+  return window.confirm('Ada perubahan yang belum disimpan. Yakin ingin meninggalkan halaman ini?')
 })
 </script>
 <template>

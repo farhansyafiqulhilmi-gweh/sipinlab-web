@@ -1,4 +1,3 @@
-
 <!-- src/views/alat/AlatListView.vue -->
 <script setup>
 import { onMounted, reactive, ref, watch } from 'vue'
@@ -17,11 +16,14 @@ import StatusBadge from '@/components/base/StatusBadge.vue'
 import PaginationBar from '@/components/base/PaginationBar.vue'
 import EmptyState from '@/components/base/EmptyState.vue'
 import AlertMessage from '@/components/base/AlertMessage.vue'
+import ConfirmDialog from '@/components/base/ConfirmDialog.vue'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 const toast = useToastStore()
+const dialogHapus = ref(false)
+const alatDipilih = ref(null)
 
 const daftarAlat = ref([])
 const meta = ref({ current_page: 1, last_page: 1, total: 0 })
@@ -117,15 +119,30 @@ function gantiHalaman(halaman) {
 }
 
 // Fungsi hapus alat
-async function hapus(alat) {
-  if (!confirm(`Hapus alat "${alat.nama}"?`)) return
+// Membuka dialog konfirmasi
+function konfirmasiHapus(alat) {
+  alatDipilih.value = alat
+  dialogHapus.value = true
+}
+
+// Membatalkan penghapusan
+function batalHapus() {
+  dialogHapus.value = false
+  alatDipilih.value = null
+}
+
+// Menghapus alat setelah dikonfirmasi
+async function hapus() {
+  if (!alatDipilih.value) return
 
   try {
-    const hasil = await deleteAlat(alat.id)
+    const hasil = await deleteAlat(alatDipilih.value.id)
     toast.success(hasil.message)
     muatAlat()
   } catch (error) {
     toast.error(pesanGalat(error))
+  } finally {
+    batalHapus()
   }
 }
 
@@ -151,10 +168,7 @@ onMounted(() => {
 
     <section class="card">
       <div class="toolbar">
-        <BaseInput
-          v-model="filter.search"
-          placeholder="Cari nama, kode, atau merek..."
-        />
+        <BaseInput v-model="filter.search" placeholder="Cari nama, kode, atau merek..." />
 
         <BaseSelect
           v-model="filter.kategori_id"
@@ -162,11 +176,7 @@ onMounted(() => {
           placeholder="Semua kategori"
         />
 
-        <BaseSelect
-          v-model="filter.kondisi"
-          :options="opsiKondisi"
-          placeholder="Semua kondisi"
-        />
+        <BaseSelect v-model="filter.kondisi" :options="opsiKondisi" placeholder="Semua kondisi" />
       </div>
 
       <AlertMessage :message="galat" />
@@ -202,17 +212,12 @@ onMounted(() => {
               <td class="text-right">
                 <strong
                   :style="{
-                    color:
-                      Number(alat.jumlah_tersedia) === 0
-                        ? 'red'
-                        : 'inherit',
+                    color: Number(alat.jumlah_tersedia) === 0 ? 'red' : 'inherit',
                   }"
                 >
                   {{ alat.jumlah_tersedia }}
                 </strong>
-                <span class="text-muted">
-                  / {{ alat.jumlah_total }}
-                </span>
+                <span class="text-muted"> / {{ alat.jumlah_total }} </span>
               </td>
 
               <td>
@@ -234,7 +239,7 @@ onMounted(() => {
                     v-if="auth.isAdmin"
                     variant="danger"
                     size="sm"
-                    @click="hapus(alat)"
+                    @click="konfirmasiHapus(alat)"
                   >
                     <AppIcon name="trash" :size="16" />
                     Hapus
@@ -253,6 +258,15 @@ onMounted(() => {
 
       <PaginationBar :meta="meta" @change="gantiHalaman" />
     </section>
+    <ConfirmDialog
+      :show="dialogHapus"
+      title="Konfirmasi Hapus Alat"
+      :message="`Apakah Anda yakin ingin menghapus alat '${alatDipilih?.nama}'?`"
+      confirm-text="Ya, Hapus"
+      cancel-text="Batal"
+      @confirm="hapus"
+      @cancel="batalHapus"
+    />
   </div>
 </template>
 
