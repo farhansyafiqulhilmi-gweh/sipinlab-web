@@ -40,7 +40,7 @@ const id = `select-${Math.random().toString(36).slice(2, 9)}`
 .field-control {
   height: 40px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color- border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);

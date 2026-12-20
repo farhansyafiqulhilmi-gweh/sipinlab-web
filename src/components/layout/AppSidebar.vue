@@ -1,11 +1,14 @@
 <!-- src/components/layout/AppSidebar.vue -->
 <script setup>
+
 import { RouterLink, useRoute } from 'vue-router'
 import AppIcon from '@/components/base/AppIcon.vue'
 import logo from '@/assets/logo.svg'
+
 defineProps({ open: { type: Boolean, default: false } })
 const emit = defineEmits(['close'])
 const route = useRoute()
+
 // Menu tetap aktif di halaman turunannya, mis. /alat/tambah
 const aktif = (to) => (to === '/' ? route.path === '/' : route.path.startsWith(to))
 const menu = [
@@ -38,7 +41,7 @@ const menu = [
         <span>{{ item.label }}</span>
       </RouterLink>
     </nav>
-    <p class="versi">Versi 1.0.0</p>
+    <p class="versi">Versi 1.0.1</p>
   </aside>
 </template>
 <style scoped>
@@ -51,7 +54,7 @@ const menu = [
 
   display: flex;
   flex-direction: column;
-  padding: var(--space-5) var(--space- 4);
+  padding: var(--space-5) var(--space-4);
 
   z-index: 30;
   transition: transform 0.2s;
@@ -97,7 +100,7 @@ nav {
 .versi {
   margin-top: auto;
   font-size: var(--font-size-xs);
-  padding: 0 var(-- space-2);
+  padding: 0 var(--space-2);
 }
 @media (max-width: 960px) {
   .sidebar {

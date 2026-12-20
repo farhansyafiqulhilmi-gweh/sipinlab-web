@@ -43,7 +43,7 @@ defineProps({
 .btn-sm {
   height: 32px;
   padding: 0 var(--space-3);
-  font-size: var(--font- size-xs);
+  font-size: var(--font-size-xs);
 }
 
 .btn-block {
@@ -59,7 +59,7 @@ defineProps({
 
 .btn-secondary {
   background: var(--color-surface);
-  border-color: var(--color- border);
+  border-color: var(--color-border);
   color: var(--color-text);
 }
 
@@ -70,7 +70,7 @@ defineProps({
 
 .btn-danger {
   background: var(--color-danger-soft);
-  color: var(--color- danger);
+  color: var(--color-danger);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -82,7 +82,7 @@ defineProps({
 }
 .btn-ghost:hover:not(:disabled) {
   background: var(--color-bg);
-  color: var(-- color-text);
+  color: var(--color-text);
 }
 .btn:disabled {
   opacity: 0.6;

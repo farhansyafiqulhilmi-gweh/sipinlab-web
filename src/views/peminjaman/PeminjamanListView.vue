@@ -28,6 +28,25 @@ const filter = reactive({ status: '', search: '', page: 1 })
 const loading = ref(false)
 const galat = ref('')
 const prosesId = ref(null) // id baris yang sedang diproses pengembaliannya
+const unduhLoading = ref(false)
+
+// Menghitung jumlah hari keterlambatan
+function hitungTerlambat(p) {
+  if (p.status === 'dikembalikan' || !p.tanggal_kembali_rencana) {
+    return 0
+  }
+
+  const [tahun, bulan, hari] = p.tanggal_kembali_rencana.split('-').map(Number)
+  const tanggalRencana = Date.UTC(tahun, bulan - 1, hari)
+
+  const sekarang = new Date()
+  const tanggalHariIni = Date.UTC(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate())
+
+  const selisih = Math.floor((tanggalHariIni - tanggalRencana) / (1000 * 60 * 60 * 24))
+
+  return Math.max(0, selisih)
+}
+
 async function muat() {
   loading.value = true
   galat.value = ''
@@ -74,6 +93,91 @@ ${p.nama_peminjam}?`)
     prosesId.value = null
   }
 }
+
+async function unduhCSV() {
+  unduhLoading.value = true
+
+  try {
+    const semuaData = []
+    let halaman = 1
+    let halamanTerakhir = 1
+
+    // Ambil seluruh transaksi, gunakan pencarian yang sedang aktif.
+    do {
+      const hasil = await getPeminjaman({
+        search: filter.search,
+        page: halaman,
+        per_page: 100,
+      })
+
+      semuaData.push(...hasil.data)
+      halamanTerakhir = hasil.meta.last_page
+      halaman++
+    } while (halaman <= halamanTerakhir)
+
+    // Sesuaikan hasil ekspor dengan tab aktif.
+    const dataEkspor = semuaData.filter((p) => {
+      if (filter.status === '') return true
+
+      if (filter.status === 'terlambat') {
+        return p.status === 'dipinjam' && hitungTerlambat(p) > 0
+      }
+
+      return p.status === filter.status
+    })
+
+    const kolom = [
+      'Kode Peminjaman',
+      'Nama Peminjam',
+      'NIM',
+      'Nama Alat',
+      'Kode Alat',
+      'Jumlah',
+      'Tanggal Pinjam',
+      'Rencana Kembali',
+      'Tanggal Kembali',
+      'Status',
+    ]
+
+    const baris = dataEkspor.map((p) => [
+      p.kode,
+      p.nama_peminjam,
+      p.nim,
+      p.alat?.nama,
+      p.alat?.kode,
+      p.jumlah,
+      p.tanggal_pinjam,
+      p.tanggal_kembali_rencana,
+      p.tanggal_kembali || '-',
+      p.status,
+    ])
+
+    const escapeCSV = (nilai) =>
+      `"${String(nilai ?? '').replace(/"/g, '""')}"`
+
+    const isiCSV = [kolom, ...baris]
+      .map((barisData) => barisData.map(escapeCSV).join(','))
+      .join('\r\n')
+
+    const blob = new Blob(['\uFEFF' + isiCSV], {
+      type: 'text/csv;charset=utf-8;',
+    })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'daftar-peminjaman.csv'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+
+    toast.success(`Berhasil mengunduh ${dataEkspor.length} data peminjaman.`)
+  } catch (error) {
+    toast.error(pesanGalat(error))
+  } finally {
+    unduhLoading.value = false
+  }
+}
+
 onMounted(muat)
 </script>
 <template>
@@ -106,6 +210,16 @@ onMounted(muat)
           placeholder="Cari kode, nama
 peminjam, NIM, atau alat..."
         />
+
+        <BaseButton
+          variant="secondary"
+          :loading="unduhLoading"
+          :disabled="unduhLoading"
+          @click="unduhCSV"
+        >
+          <AppIcon name="download" :size="18" />
+          Unduh CSV
+        </BaseButton>
       </div>
       <AlertMessage :message="galat" />
       <div class="table-wrap">
@@ -118,6 +232,7 @@ peminjam, NIM, atau alat..."
               <th>Tgl pinjam</th>
 
               <th>Rencana kembali</th>
+              <th>Terlambat (hari)</th>
               <th>Status</th>
               <th class="text- right">Aksi</th>
             </tr>
@@ -141,6 +256,10 @@ peminjam, NIM, atau alat..."
                   Kembali {{ formatTanggal(p.tanggal_kembali) }}
                 </div>
               </td>
+              <td class="nowrap">
+                <span v-if="hitungTerlambat(p) > 0"> {{ hitungTerlambat(p) }} hari </span>
+                <span v-else class="text-muted">-</span>
+              </td>
               <td><StatusBadge :value="p.terlambat ? 'terlambat' : p.status" /></td>
               <td>
                 <div class="actions">
@@ -152,6 +271,19 @@ peminjam, NIM, atau alat..."
                     @click="kembalikan(p)"
                   >
                     <AppIcon name="undo" :size="16" /> Kembalikan
+                  </BaseButton>
+
+                  <BaseButton
+                    variant="secondary"
+                    size="sm"
+                    @click="
+                      router.push({
+                        name: 'peminjaman-bukti',
+                        params: { id: p.id },
+                      })
+                    "
+                  >
+                    <AppIcon name="printer" :size="16" /> Cetak Bukti
                   </BaseButton>
                 </div>
               </td>
@@ -171,7 +303,7 @@ peminjam, NIM, atau alat..."
 .tabs {
   display: flex;
   gap: var(--space-1);
-  border-bottom: 1px solid var(-- color-border);
+  border-bottom: 1px solid var(--color-border);
   margin-bottom: var(--space-4);
   overflow-x: auto;
 }
@@ -189,7 +321,7 @@ peminjam, NIM, atau alat..."
 
 .tab.active {
   color: var(--color-primary);
-  border-bottom-color: var(--color- primary);
+  border-bottom-color: var(--color-primary);
 }
 
 .memuat {
