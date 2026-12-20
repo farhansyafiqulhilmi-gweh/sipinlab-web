@@ -1,44 +1,104 @@
-# sipinlab-web
+# SIPINLAB – Sistem Informasi Peminjaman Laboratorium
 
-This template should help get you started developing with Vue 3 in Vite.
+SIPINLAB merupakan aplikasi berbasis web yang digunakan untuk membantu pengelolaan inventaris alat laboratorium serta proses peminjaman dan pengembalian alat. Aplikasi ini dikembangkan dengan teknologi Vue.js sebagai frontend dan Laravel sebagai backend API.
 
-## Recommended IDE Setup
+## Fitur Utama
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- **Dashboard:** Menampilkan ringkasan informasi pengelolaan laboratorium.
+- **Manajemen Alat:** Mengelola data alat laboratorium, termasuk penambahan, pengubahan, penghapusan, dan detail alat.
+- **Manajemen Kategori:** Mengelola kategori alat laboratorium.
+- **Peminjaman Alat:** Mencatat dan mengelola transaksi peminjaman alat.
+- **Pengembalian Alat:** Mengelola proses pengembalian alat.
+- **Riwayat Peminjaman:** Menampilkan riwayat transaksi peminjaman.
+- **Bukti Peminjaman:** Menampilkan dan mencetak bukti transaksi peminjaman.
+- **Ekspor Data:** Menyediakan fitur ekspor data ke format CSV.
+- **Progressive Web App (PWA):** Mendukung instalasi aplikasi serta caching untuk membantu akses ketika koneksi tidak tersedia.
 
-## Recommended Browser Setup
+## Teknologi yang Digunakan
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+### Frontend
+- Vue.js 3
+- Vite
+- JavaScript
+- Progressive Web App (PWA)
+- Workbox
+- ESLint
 
-## Customize configuration
+### Backend
+- Laravel
+- REST API
+- MySQL
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Persyaratan Sistem
 
-## Project Setup
+Pastikan perangkat telah memiliki:
+- Node.js dan npm
+- PHP
+- Composer
+- Database MySQL
+- Git
 
-```sh
+## Instalasi dan Menjalankan Project
+
+### 1. Clone Repository
+
+```bash
+git clone <URL_REPOSITORY>
+cd sipinlab-web
+```
+
+### 2. Instal Dependensi
+
+```bash
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+### 3. Konfigurasi Environment
 
-```sh
+Buat file `.env` di direktori utama frontend dan tambahkan konfigurasi URL backend API:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000/api
+```
+
+Sesuaikan URL tersebut dengan alamat backend yang digunakan.
+
+### 4. Jalankan Development Server
+
+```bash
 npm run dev
 ```
 
-### Compile and Minify for Production
+Aplikasi dapat diakses melalui alamat lokal yang ditampilkan oleh Vite di terminal.
 
-```sh
+### 5. Build untuk Production
+
+```bash
 npm run build
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+Hasil build production akan tersimpan di dalam folder `dist`.
 
-```sh
+### 6. Menjalankan Lint
+
+```bash
 npm run lint
 ```
+
+## Deployment
+
+Frontend SIPINLAB disiapkan untuk deployment menggunakan Vercel dengan konfigurasi Vite.
+
+Konfigurasi `vercel.json` digunakan untuk mengarahkan permintaan halaman ke `index.html`, sehingga routing Vue tetap dapat berjalan ketika halaman diakses secara langsung atau di-refresh.
+
+Backend direncanakan menggunakan Laravel API yang di-deploy melalui Render dan terhubung dengan database MySQL-compatible TiDB Cloud.
+
+**Status deployment:** Deployment backend ke Render belum terlaksana karena keterbatasan metode pembayaran layanan. Oleh karena itu, integrasi frontend dan backend secara online belum dapat diverifikasi.
+
+## Versi Aplikasi
+
+**v1.0.0**
+
+## Pengembang
+
+Project SIPINLAB dikembangkan sebagai bagian dari tugas akhir praktikum Pemrograman Front-end.
